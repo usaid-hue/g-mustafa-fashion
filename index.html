@@ -1,0 +1,1702 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>G. Mustafa Fashion - Tailor Cloud Suite</title>
+    <!-- Tailwind CSS for responsive luxury styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Premium Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@500;700;900&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome Icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            background-color: #0b0d11;
+            color: #e2e8f0;
+        }
+        .luxury-font {
+            font-family: 'Cinzel', serif;
+        }
+        .premium-card {
+            background: rgba(17, 21, 30, 0.9);
+            backdrop-filter: blur(16px);
+            border: 1px solid rgba(196, 164, 108, 0.18);
+            box-shadow: 0 15px 35px -10px rgba(0, 0, 0, 0.7);
+        }
+        .premium-input {
+            background: #121620;
+            border: 1px solid rgba(196, 164, 108, 0.15);
+            color: #f8fafc;
+            transition: all 0.3s ease;
+        }
+        .premium-input:focus {
+            border-color: #c4a46c;
+            box-shadow: 0 0 12px rgba(196, 164, 108, 0.2);
+            outline: none;
+        }
+        /* Custom scrollbar to keep layout premium */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #0d0f14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #8c7146;
+            border-radius: 10px;
+        }
+        
+        /* Force single-page printing, hide default browser headers and file paths */
+        @media print {
+            @page {
+                size: portrait;
+                margin: 0;
+            }
+            body {
+                background: white !important;
+                color: black !important;
+                margin: 0 !important;
+                padding: 0 !important;
+            }
+            .no-print {
+                display: none !important;
+            }
+            #receipt-print-area {
+                display: block !important;
+                position: absolute;
+                left: 0;
+                top: 0;
+                width: 100%;
+                max-width: 100%;
+                height: auto;
+                box-shadow: none !important;
+                border: none !important;
+                padding: 2.5rem !important;
+                box-sizing: border-box;
+                page-break-inside: avoid;
+            }
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col justify-between">
+
+    <!-- CLOUD CONFIGURATION MODAL (FALLBACK FOR LOCAL DEPLOYMENTS) -->
+    <div id="setup-config-modal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-xl flex items-center justify-center p-4">
+        <div class="premium-card max-w-lg w-full rounded-2xl p-6 space-y-4 border-t-4 border-t-[#c4a46c]">
+            <div class="text-center">
+                <h3 class="text-lg font-bold text-slate-100 luxury-font">LINK YOUR WEB APP TO CLOUD</h3>
+                <p class="text-xs text-slate-400 mt-1">To save your data permanently on the cloud, please enter your Firebase configuration keys.</p>
+            </div>
+            <div class="space-y-3 text-xs">
+                <div>
+                    <label class="block text-slate-400 mb-1">Firebase Configuration JSON *</label>
+                    <textarea id="setup-config-json" rows="8" placeholder='{ "apiKey": "AIzaSy...", "authDomain": "...", "projectId": "...", "appId": "..." }' class="w-full premium-input px-3 py-2 rounded-lg font-mono text-xs"></textarea>
+                </div>
+                <div>
+                    <label class="block text-slate-400 mb-1">Application Workspace ID (Unique Name) *</label>
+                    <input type="text" id="setup-app-id" value="g-mustafa-fashion" placeholder="e.g., g-mustafa-fashion" class="w-full premium-input px-3 py-2 rounded-lg">
+                </div>
+            </div>
+            <div class="flex gap-3">
+                <button onclick="saveFirebaseSetupKeys()" class="flex-1 bg-[#c4a46c] hover:bg-[#8c7146] text-slate-950 font-bold py-2.5 rounded-lg text-xs transition-all">
+                    Link Cloud Database
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- LUXURY PORTAL LOGIN & SIGN IN OVERLAY -->
+    <div id="auth-portal-overlay" class="fixed inset-0 z-50 bg-[#0b0d11] flex items-center justify-center p-4">
+        <div class="premium-card max-w-md w-full rounded-2xl p-8 space-y-6 text-center border-t-4 border-t-[#c4a46c]">
+            <!-- Monogram SVG Logo matching image_3f1ffb.png -->
+            <div class="flex justify-center mb-2">
+                <svg width="85" height="85" viewBox="0 0 500 500" fill="none" class="animate-pulse">
+                    <path d="M220 100 C140 100, 80 160, 80 250 C80 340, 140 400, 220 400 C270 400, 310 370, 330 330 L330 290 L240 290 L240 250 L370 250 L370 340 C340 410, 290 450, 220 450 C110 450, 30 360, 30 250 C30 140, 110 50, 220 50 C290 50, 350 90, 380 150 L330 180 C310 130, 270 100, 220 100 Z" fill="#c4a46c"/>
+                    <path d="M188 110 L276 110 L276 340 L188 340 Z" fill="#1A1A1A"/>
+                    <path d="M188 110 L388 110 L388 400 L344 400 L344 190 L288 360 L244 360 L188 190 L188 340 L150 340 L150 110 Z" fill="#1A1A1A"/>
+                </svg>
+            </div>
+            
+            <div>
+                <h2 class="text-2xl font-black tracking-widest text-[#c4a46c] luxury-font uppercase">G. Mustafa Fashion</h2>
+                <p class="text-[10px] tracking-[0.3em] uppercase text-slate-400 mt-1">Cloud Access Portal</p>
+            </div>
+
+            <div class="space-y-4 text-left">
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Email Address</label>
+                    <input type="email" id="auth-email" placeholder="enter your registered email" class="w-full premium-input px-4 py-3 rounded-xl text-sm">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase tracking-wider text-slate-400 mb-1">Password</label>
+                    <input type="password" id="auth-password" placeholder="••••••••" class="w-full premium-input px-4 py-3 rounded-xl text-sm font-mono">
+                </div>
+            </div>
+
+            <div class="space-y-3">
+                <button onclick="handleCloudLogin()" class="w-full bg-[#c4a46c] hover:bg-[#8c7146] text-slate-950 font-extrabold py-3 rounded-xl text-sm transition-all shadow-lg shadow-[#c4a46c]/10">
+                    <i class="fa-solid fa-lock-open mr-1"></i> Sign In to Account
+                </button>
+                <button onclick="handleCloudRegister()" class="w-full bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-bold py-3 rounded-xl text-sm transition-all">
+                    Register New Account
+                </button>
+            </div>
+
+            <p id="auth-error-log" class="text-rose-400 text-xs font-semibold h-4"></p>
+        </div>
+    </div>
+
+    <!-- MAIN APP STRUCTURE -->
+    <header class="bg-[#11141d]/95 border-b-2 border-[#c4a46c]/30 backdrop-blur-md py-5 px-6 no-print sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto flex flex-col lg:flex-row justify-between items-center gap-6">
+            <div class="text-center lg:text-left flex items-center flex-col lg:flex-row gap-4">
+                <div class="flex items-center gap-3">
+                    <svg width="65" height="65" viewBox="0 0 500 500" fill="none">
+                        <path d="M220 100 C140 100, 80 160, 80 250 C80 340, 140 400, 220 400 C270 400, 310 370, 330 330 L330 290 L240 290 L240 250 L370 250 L370 340 C340 410, 290 450, 220 450 C110 450, 30 360, 30 250 C30 140, 110 50, 220 50 C290 50, 350 90, 380 150 L330 180 C310 130, 270 100, 220 100 Z" fill="#c4a46c"/>
+                    </svg>
+                    <div>
+                        <h1 class="text-2xl md:text-3xl font-black tracking-widest text-transparent bg-clip-text bg-gradient-to-r from-[#e5d4b3] via-[#c4a46c] to-[#8c7146] luxury-font">
+                            G. MUSTAFA FASHION
+                        </h1>
+                        <p class="text-[10px] text-[#c4a46c]/80 tracking-[0.3em] uppercase mt-1 font-bold">Cloud Tailoring Suite</p>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="flex flex-wrap items-center gap-3 justify-center text-center">
+                <div class="premium-card rounded-xl px-4 py-2 min-w-[90px] border-[#c4a46c]/20">
+                    <span class="block text-[8px] text-slate-400 uppercase tracking-wider">Clients</span>
+                    <span id="stat-total-cust" class="text-lg font-black text-[#c4a46c]">0</span>
+                </div>
+                <div class="premium-card rounded-xl px-4 py-2 min-w-[90px] border-[#c4a46c]/20">
+                    <span class="block text-[8px] text-slate-400 uppercase tracking-wider">Pending</span>
+                    <span id="stat-pending-orders" class="text-lg font-black text-rose-400">0</span>
+                </div>
+                <div class="premium-card rounded-xl px-4 py-2 min-w-[95px] border-[#c4a46c]/20">
+                    <span class="block text-[8px] text-slate-400 uppercase tracking-wider">Delivered</span>
+                    <span id="stat-delivered-orders" class="text-lg font-black text-emerald-400">0</span>
+                </div>
+                <div class="premium-card rounded-xl px-4 py-2 min-w-[120px] border-[#c4a46c]/30">
+                    <span class="block text-[8px] text-[#c4a46c] uppercase tracking-wider font-bold">Net Earnings</span>
+                    <span id="stat-revenue" class="text-lg font-black text-[#e5d4b3]">Rs. 0</span>
+                </div>
+                
+                <!-- Connection and Log out buttons -->
+                <div class="flex flex-col gap-1 items-end ml-2">
+                    <span id="cloud-sync-status" class="text-[9px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 px-2.5 py-1 rounded-full font-bold flex items-center gap-1.5">
+                        <span class="w-1.5 h-1.5 bg-emerald-400 rounded-full animate-ping"></span> Cloud Synced
+                    </span>
+                    <button onclick="handleCloudLogout()" class="text-[10px] text-rose-400 hover:text-white hover:underline font-semibold cursor-pointer">
+                        <i class="fa-solid fa-right-from-bracket mr-1"></i> Sign Out
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl w-full mx-auto px-6 py-8 flex-grow no-print">
+        <!-- NAVIGATION BAR -->
+        <div class="flex flex-wrap border-b border-slate-800 mb-8 gap-2">
+            <button onclick="switchTab('dashboard-tab')" id="btn-dashboard-tab" class="tab-btn px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all border-b-2 flex items-center gap-2 border-transparent text-[#c4a46c] border-[#c4a46c]">
+                <i class="fa-solid fa-chart-line"></i> Dashboard
+            </button>
+            <button onclick="switchTab('customer-tab')" id="btn-customer-tab" class="tab-btn px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-user-plus"></i> Customer Sizing
+            </button>
+            <button onclick="switchTab('order-tab')" id="btn-order-tab" class="tab-btn px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all border-b-2 border-transparent text-slate-400 hover:text-slate-200 flex items-center gap-2">
+                <i class="fa-solid fa-file-invoice-dollar"></i> Book Order
+            </button>
+            <button onclick="switchTab('database-tab')" id="btn-database-tab" class="tab-btn px-6 py-3 font-semibold text-xs uppercase tracking-wider transition-all border-b-2 hover:text-slate-200 flex items-center gap-2 border-transparent text-slate-400">
+                <i class="fa-solid fa-database"></i> Cloud Database Config
+            </button>
+        </div>
+
+        <!-- TAB 1: DASHBOARD -->
+        <div id="dashboard-tab" class="tab-content space-y-8 block">
+            
+            <!-- LIVE SEARCH BAR -->
+            <div class="premium-card rounded-2xl p-6 border-l-4 border-l-[#c4a46c]">
+                <h3 class="text-sm font-semibold text-[#c4a46c] uppercase tracking-widest mb-4 flex items-center gap-2.5">
+                    <i class="fa-solid fa-magnifying-glass text-[#c4a46c]"></i> Smart Customer Search Console
+                </h3>
+                <div class="relative">
+                    <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-500">
+                        <i class="fa-solid fa-user-tag text-lg"></i>
+                    </span>
+                    <input type="text" id="search-input" onkeyup="searchCustomer()" placeholder="Type Customer Name or Mobile Number here..." class="w-full bg-[#11141d] border border-slate-800 rounded-xl pl-12 pr-4 py-4 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-[#c4a46c] focus:ring-1 focus:ring-[#c4a46c] transition-all font-medium text-sm">
+                </div>
+                
+                <div id="search-results-container" class="mt-5 hidden grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+                    <!-- Dynamic client search cards -->
+                </div>
+            </div>
+
+            <!-- RECENT ORDERS & ACTIVE DIRECTORY -->
+            <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+                
+                <!-- Recent Orders Log -->
+                <div class="premium-card rounded-2xl p-6">
+                    <h3 class="text-sm font-semibold text-[#c4a46c] uppercase tracking-widest mb-4 flex justify-between items-center">
+                        <span><i class="fa-solid fa-clock-rotate-left mr-2"></i>Recent Tailoring Orders</span>
+                        <span class="text-[10px] bg-[#c4a46c]/10 text-[#c4a46c] px-2 py-0.5 rounded-full font-mono">Live Sync</span>
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                                    <th class="pb-3.5 font-bold">Order No</th>
+                                    <th class="pb-3.5 font-bold">Client Name</th>
+                                    <th class="pb-3.5 font-bold">Style</th>
+                                    <th class="pb-3.5 font-bold">Delivery</th>
+                                    <th class="pb-3.5 font-bold">Status</th>
+                                    <th class="pb-3.5 font-bold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-orders-table-body" class="divide-y divide-slate-900/60">
+                                <!-- Loaded dynamically from cloud -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <!-- Active Client Directory -->
+                <div class="premium-card rounded-2xl p-6">
+                    <h3 class="text-sm font-semibold text-[#c4a46c] uppercase tracking-widest mb-4 flex justify-between items-center">
+                        <span><i class="fa-solid fa-users mr-2"></i>Active Tailor Directory</span>
+                        <span class="text-[10px] bg-[#c4a46c]/10 text-[#c4a46c] px-2 py-0.5 rounded-full font-mono">Client List</span>
+                    </h3>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left text-xs text-slate-300">
+                            <thead>
+                                <tr class="border-b border-slate-800 text-slate-400 uppercase tracking-wider">
+                                    <th class="pb-3.5 font-bold">ID</th>
+                                    <th class="pb-3.5 font-bold">Name</th>
+                                    <th class="pb-3.5 font-bold">Mobile Number</th>
+                                    <th class="pb-3.5 font-bold text-right">Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="recent-cust-table-body" class="divide-y divide-slate-900/60">
+                                <!-- Loaded dynamically from cloud -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 2: CLIENT REGISTRATION & SIZING -->
+        <div id="customer-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+                
+                <!-- Profile Form -->
+                <div class="premium-card rounded-2xl p-6 h-fit border-t-4 border-t-[#c4a46c]">
+                    <h3 class="text-sm font-bold text-[#c4a46c] uppercase tracking-widest mb-5 border-b border-slate-800/80 pb-3 flex justify-between items-center">
+                        <span><i class="fa-solid fa-address-card mr-2 text-lg"></i>Profile Register</span>
+                        <span id="form-cust-id" class="text-xs text-[#c4a46c] bg-[#c4a46c]/10 border border-[#c4a46c]/20 px-3 py-1 rounded-lg font-mono">ID: -</span>
+                    </h3>
+                    
+                    <div class="space-y-4">
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Customer Name *</label>
+                            <input type="text" id="cust-name" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Father's Name</label>
+                            <input type="text" id="cust-father" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Mobile Number *</label>
+                            <input type="text" id="cust-mobile" placeholder="e.g., 03XXXXXXXXX" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm font-mono font-bold tracking-wide">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Permanent Address</label>
+                            <textarea id="cust-address" rows="3" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3.5 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm"></textarea>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- MEASUREMENT FORMS DECK -->
+                <div class="lg:col-span-2 space-y-6">
+                    
+                    <!-- Shirt Measurements -->
+                    <div class="premium-card rounded-2xl p-6">
+                        <h4 class="text-xs font-bold text-[#c4a46c] tracking-widest uppercase border-b border-slate-800/85 pb-2 mb-4 flex items-center justify-between">
+                            <span><i class="fa-solid fa-shirt mr-2"></i>Shirt Measurements</span>
+                            <span class="text-[9px] text-slate-500 uppercase tracking-widest">Premium Fitting</span>
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Length</label><input type="text" id="m-shir-length" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Chest</label><input type="text" id="m-shir-chest" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Waist</label><input type="text" id="m-shir-waist" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Shoulder</label><input type="text" id="m-shir-shoulder" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Sleeve</label><input type="text" id="m-shir-sleeve" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Collar</label><input type="text" id="m-shir-collar" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Cuff</label><input type="text" id="m-shir-cuff" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            
+                            <div class="col-span-2 sm:col-span-4 mt-2">
+                                <label class="block text-[10px] text-[#c4a46c] font-bold mb-1">Custom Notes / Special Fitting Details</label>
+                                <textarea id="m-shir-custom" placeholder="Type custom sizes, pocket requirements, style notes..." rows="3" class="w-full bg-[#11141d] border border-[#c4a46c]/30 rounded-lg px-3 py-2 text-[#e5d4b3] text-xs font-semibold placeholder-slate-600 focus:outline-none focus:border-[#c4a46c]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kurta Measurements -->
+                    <div class="premium-card rounded-2xl p-6">
+                        <h4 class="text-xs font-bold text-[#c4a46c] tracking-widest uppercase border-b border-slate-800/85 pb-2 mb-4 flex items-center justify-between">
+                            <span><i class="fa-solid fa-scissors mr-2"></i>Kurta / Kameez Measurements</span>
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Length</label><input type="text" id="m-k-length" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Chest</label><input type="text" id="m-k-chest" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Waist</label><input type="text" id="m-k-waist" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Hip</label><input type="text" id="m-k-hip" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Shoulder</label><input type="text" id="m-k-shoulder" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Sleeve</label><input type="text" id="m-k-sleeve" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Arm Hole</label><input type="text" id="m-k-armhole" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Collar</label><input type="text" id="m-k-collar" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Cuff</label><input type="text" id="m-k-cuff" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Front Neck</label><input type="text" id="m-k-fneck" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Back Neck</label><input type="text" id="m-k-bneck" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            
+                            <div class="col-span-2 sm:col-span-4 mt-2">
+                                <label class="block text-[10px] text-[#c4a46c] font-bold mb-1">Custom Notes / Kurta Details</label>
+                                <textarea id="m-k-custom" placeholder="Type custom design, ghera style, pockets..." rows="3" class="w-full bg-[#11141d] border border-[#c4a46c]/30 rounded-lg px-3 py-2 text-[#e5d4b3] text-xs font-semibold placeholder-slate-600 focus:outline-none focus:border-[#c4a46c]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Shalwar Measurements -->
+                    <div class="premium-card rounded-2xl p-6">
+                        <h4 class="text-xs font-bold text-[#c4a46c] tracking-widest uppercase border-b border-slate-800/85 pb-2 mb-4">
+                            <i class="fa-solid fa-ruler-combined mr-2"></i>Shalwar Measurements
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-4 gap-4">
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Length</label><input type="text" id="m-s-length" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Waist</label><input type="text" id="m-s-waist" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Bottom Width</label><input type="text" id="m-s-bottom" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Thigh</label><input type="text" id="m-s-thigh" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            
+                            <div class="col-span-2 sm:col-span-4 mt-2">
+                                <label class="block text-[10px] text-[#c4a46c] font-bold mb-1">Custom Notes / Shalwar Details</label>
+                                <textarea id="m-s-custom" placeholder="Type custom drawstring style, belt dimensions..." rows="3" class="w-full bg-[#11141d] border border-[#c4a46c]/30 rounded-lg px-3 py-2 text-[#e5d4b3] text-xs font-semibold placeholder-slate-600 focus:outline-none focus:border-[#c4a46c]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Pant Measurements -->
+                    <div class="premium-card rounded-2xl p-6">
+                        <h4 class="text-xs font-bold text-[#c4a46c] tracking-widest uppercase border-b border-slate-800/85 pb-2 mb-4">
+                            <i class="fa-solid fa-person-half-dress mr-2"></i>Pant Measurements
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Length</label><input type="text" id="m-p-length" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Waist</label><input type="text" id="m-p-waist" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Hip</label><input type="text" id="m-p-hip" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Thigh</label><input type="text" id="m-p-thigh" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Knee</label><input type="text" id="m-p-knee" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Bottom</label><input type="text" id="m-p-bottom" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            
+                            <div class="col-span-2 sm:col-span-3 md:col-span-6 mt-2">
+                                <label class="block text-[10px] text-[#c4a46c] font-bold mb-1">Custom Notes / Pant Fitting Details</label>
+                                <textarea id="m-p-custom" placeholder="Type side pocket style, rear pockets, loop sizing..." rows="3" class="w-full bg-[#11141d] border border-[#c4a46c]/30 rounded-lg px-3 py-2 text-[#e5d4b3] text-xs font-semibold placeholder-slate-600 focus:outline-none focus:border-[#c4a46c]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Coat Measurements -->
+                    <div class="premium-card rounded-2xl p-6">
+                        <h4 class="text-xs font-bold text-[#c4a46c] tracking-widest uppercase border-b border-slate-800/85 pb-2 mb-4">
+                            <i class="fa-solid fa-user-tie mr-2"></i>Coat / Waistcoat Measurements
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-4">
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Length</label><input type="text" id="m-c-length" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Chest</label><input type="text" id="m-c-chest" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Waist</label><input type="text" id="m-c-waist" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Shoulder</label><input type="text" id="m-c-shoulder" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Sleeve</label><input type="text" id="m-c-sleeve" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            
+                            <div class="col-span-2 sm:col-span-5 mt-2">
+                                <label class="block text-[10px] text-[#c4a46c] font-bold mb-1">Custom Notes / Coat Styles</label>
+                                <textarea id="m-c-custom" placeholder="Type collar styling, button types, lapel types..." rows="3" class="w-full bg-[#11141d] border border-[#c4a46c]/30 rounded-lg px-3 py-2 text-[#e5d4b3] text-xs font-semibold placeholder-slate-600 focus:outline-none focus:border-[#c4a46c]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Sherwani Measurements -->
+                    <div class="premium-card rounded-2xl p-6">
+                        <h4 class="text-xs font-bold text-[#c4a46c] tracking-widest uppercase border-b border-slate-800/85 pb-2 mb-4">
+                            <i class="fa-solid fa-shirt mr-2"></i>Sherwani Measurements
+                        </h4>
+                        <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-4">
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Length</label><input type="text" id="m-sh-length" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Chest</label><input type="text" id="m-sh-chest" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Waist</label><input type="text" id="m-sh-waist" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Hip</label><input type="text" id="m-sh-hip" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Shoulder</label><input type="text" id="m-sh-shoulder" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            <div><label class="block text-[10px] text-slate-400 mb-1">Sleeve</label><input type="text" id="m-sh-sleeve" class="w-full bg-[#11141d] border border-slate-800/80 rounded px-2.5 py-1.5 text-slate-200 text-xs text-center font-bold"></div>
+                            
+                            <div class="col-span-2 sm:col-span-3 md:col-span-6 mt-2">
+                                <label class="block text-[10px] text-[#c4a46c] font-bold mb-1">Custom Notes / Sherwani Embroidery Details</label>
+                                <textarea id="m-sh-custom" placeholder="Type embroidery details, cuff style, slits..." rows="3" class="w-full bg-[#11141d] border border-[#c4a46c]/30 rounded-lg px-3 py-2 text-[#e5d4b3] text-xs font-semibold placeholder-slate-600 focus:outline-none focus:border-[#c4a46c]"></textarea>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="flex gap-4">
+                        <button onclick="saveCustomer()" class="flex-grow bg-[#c4a46c] hover:bg-[#8c7146] text-slate-950 font-extrabold py-3.5 px-6 rounded-xl transition-all flex justify-center items-center gap-2 shadow-lg shadow-[#c4a46c]/15">
+                            <i class="fa-solid fa-cloud-arrow-up text-lg"></i> Save Customer & Sizing (Instant Cloud Sync)
+                        </button>
+                        <button onclick="clearCustomerForm()" class="bg-[#161a24] hover:bg-slate-800 border border-slate-800 text-slate-300 font-semibold py-3.5 px-6 rounded-xl transition-all">
+                            Clear
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 3: ORDERS & BILLING -->
+        <div id="order-tab" class="tab-content hidden">
+            <div class="premium-card rounded-2xl p-6 border-t-4 border-t-[#c4a46c]">
+                <h3 class="text-sm font-bold text-[#c4a46c] uppercase tracking-widest mb-6 border-b border-slate-800 pb-3 flex justify-between items-center">
+                    <span><i class="fa-solid fa-receipt mr-2 text-lg"></i>Book New Tailoring Receipt</span>
+                    <span id="form-order-no" class="text-xs bg-slate-950 border border-[#c4a46c]/20 px-3.5 py-1.5 rounded-lg text-[#c4a46c] font-bold font-mono">ORD-0001</span>
+                </h3>
+
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Link Customer Profile *</label>
+                        <select id="order-cust-select" onchange="onOrderCustomerChange()" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm font-semibold">
+                            <option value="">-- Choose Registered Customer --</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Dress Design/Type *</label>
+                        <input type="text" id="order-dress-type" placeholder="e.g., Kurta Shalwar, Waistcoat, Sherwani, Shirt" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Quantity *</label>
+                        <input type="number" id="order-qty" value="1" min="1" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm font-bold">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Booking Date</label>
+                        <input type="date" id="order-date" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm">
+                    </div>
+                    <div>
+                        <label class="block text-[10px] uppercase tracking-wider text-slate-400 font-bold mb-1.5">Delivery Target Date</label>
+                        <input type="date" id="order-delivery-date" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm">
+                    </div>
+                </div>
+
+                <!-- SIZING PRINT PREFERENCES FOR INVOICE -->
+                <div class="bg-[#11141d]/70 border border-slate-800/90 rounded-xl p-5 mb-6">
+                    <h4 class="text-[10px] uppercase tracking-widest text-[#c4a46c] font-black mb-2 flex items-center gap-2">
+                        <i class="fa-solid fa-print"></i> Include Sizing on Invoice
+                    </h4>
+                    <p class="text-[11px] text-slate-400 mb-4">Select which specific measurement cards should print on the receipt. Only checked fields will print.</p>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-3">
+                        <label class="flex items-center gap-2.5 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 cursor-pointer hover:border-[#c4a46c]/30 transition-all select-none">
+                            <input type="checkbox" id="print-pref-shirt" checked class="accent-[#c4a46c] h-4 w-4 rounded">
+                            <span class="text-xs font-semibold text-slate-300">Shirt</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 cursor-pointer hover:border-[#c4a46c]/30 transition-all select-none">
+                            <input type="checkbox" id="print-pref-kurta" checked class="accent-[#c4a46c] h-4 w-4 rounded">
+                            <span class="text-xs font-semibold text-slate-300">Kurta</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 cursor-pointer hover:border-[#c4a46c]/30 transition-all select-none">
+                            <input type="checkbox" id="print-pref-shalwar" checked class="accent-[#c4a46c] h-4 w-4 rounded">
+                            <span class="text-xs font-semibold text-slate-300">Shalwar</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 cursor-pointer hover:border-[#c4a46c]/30 transition-all select-none">
+                            <input type="checkbox" id="print-pref-pant" checked class="accent-[#c4a46c] h-4 w-4 rounded">
+                            <span class="text-xs font-semibold text-slate-300">Pant</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 cursor-pointer hover:border-[#c4a46c]/30 transition-all select-none">
+                            <input type="checkbox" id="print-pref-coat" checked class="accent-[#c4a46c] h-4 w-4 rounded">
+                            <span class="text-xs font-semibold text-slate-300">Coat</span>
+                        </label>
+                        <label class="flex items-center gap-2.5 bg-slate-950/40 p-3 rounded-lg border border-slate-800/80 cursor-pointer hover:border-[#c4a46c]/30 transition-all select-none">
+                            <input type="checkbox" id="print-pref-sherwani" checked class="accent-[#c4a46c] h-4 w-4 rounded">
+                            <span class="text-xs font-semibold text-slate-300">Sherwani</span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Financial Billing Block -->
+                <div class="bg-[#11141d] border border-slate-800/85 rounded-xl p-6 mb-6">
+                    <h4 class="text-[10px] uppercase tracking-widest text-[#c4a46c] font-black mb-4">Billing Statement & Ledger</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-4">
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Stitching Amount (Rs.) *</label>
+                            <input type="number" id="order-total" oninput="calculateBalance()" class="w-full bg-[#0d0f14] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-slate-100 text-lg font-black">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Discount Given (Rs.)</label>
+                            <input type="number" id="order-discount" value="0" oninput="calculateBalance()" class="w-full bg-[#0d0f14] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-[#c4a46c] text-lg font-black">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Final Net Payable (Rs.)</label>
+                            <input type="text" id="order-net-amount" class="w-full bg-[#11141d] border border-slate-800 rounded-lg px-3 py-2.5 text-[#c4a46c] text-lg font-black" readonly value="0">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Advance Paid (Rs.)</label>
+                            <input type="number" id="order-advance" oninput="calculateBalance()" class="w-full bg-[#0d0f14] border border-slate-800 rounded-lg px-3 py-2.5 focus:outline-none focus:border-[#c4a46c] text-emerald-400 text-lg font-black" value="0">
+                        </div>
+                        <div>
+                            <label class="block text-[10px] text-slate-400 mb-1">Remaining Balance (Rs.)</label>
+                            <input type="text" id="order-balance" class="w-full bg-[#0d0f14] border border-slate-800 rounded-lg px-3 py-2.5 text-rose-400 text-lg font-black" readonly value="0">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Status Block -->
+                <div class="bg-[#11141d]/50 p-4 rounded-xl border border-slate-800 mb-6 flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <span class="text-xs text-slate-400">Choose the starting status of this tailoring order.</span>
+                    <div class="w-full sm:w-1/3">
+                        <select id="order-status" class="w-full bg-slate-950 border border-slate-800 rounded-lg px-3 py-2 focus:outline-none focus:border-[#c4a46c] text-slate-200 text-sm font-semibold">
+                            <option value="Pending">Pending</option>
+                            <option value="Delivered">Delivered</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div class="flex gap-4">
+                    <button onclick="bookOrder()" class="flex-grow bg-[#c4a46c] hover:bg-[#8c7146] text-slate-950 font-extrabold py-3.5 px-6 rounded-xl transition-all flex justify-center items-center gap-2 shadow-lg shadow-emerald-500/10">
+                        <i class="fa-solid fa-square-check text-lg"></i> Book Order & Cloud Sync
+                    </button>
+                    <button onclick="clearOrderForm()" class="bg-[#161a24] hover:bg-slate-800 text-slate-200 font-semibold py-3.5 px-6 rounded-xl transition-all">
+                        Clear Fields
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- TAB 4: DATABASE CONFIGURATION -->
+        <div id="database-tab" class="tab-content hidden">
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                <!-- Sync settings details -->
+                <div class="premium-card rounded-2xl p-6 border-t-4 border-t-[#c4a46c] space-y-4">
+                    <h3 class="text-sm font-bold text-[#c4a46c] uppercase tracking-widest"><i class="fa-solid fa-cloud mr-2"></i>Cloud System Status</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">
+                        Your account is linked to the online secure database. Every single edit you make is backed up automatically.
+                    </p>
+                    <div class="p-4 bg-slate-950/40 rounded-xl border border-slate-800 text-xs space-y-2">
+                        <p><span class="text-slate-400">Workspace Tenant:</span> <span id="lbl-meta-workspace" class="font-bold text-[#c4a46c] font-mono">g-mustafa-fashion</span></p>
+                        <p><span class="text-slate-400">Linked User:</span> <span id="lbl-meta-user" class="font-bold text-slate-100 font-mono">-</span></p>
+                    </div>
+                    <button onclick="triggerSetupModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 rounded-xl text-xs transition-all">
+                        <i class="fa-solid fa-gears mr-1"></i> Edit Database Cloud Configuration
+                    </button>
+                </div>
+
+                <!-- Offline Import tools (for migration) -->
+                <div class="premium-card rounded-2xl p-6 border-t-4 border-t-rose-500 space-y-4">
+                    <h3 class="text-sm font-bold text-rose-400 uppercase tracking-widest"><i class="fa-solid fa-cloud-arrow-up mr-2"></i>Import Older Backup Files</h3>
+                    <p class="text-xs text-slate-400 leading-relaxed">If you have older HTML backup sheets, upload them here to merge them seamlessly with your online cloud database.</p>
+                    <div class="border-2 border-dashed border-slate-800 rounded-xl p-6 text-center hover:border-[#c4a46c]/30 transition-all bg-[#11141d]">
+                        <input type="file" id="import-file" class="hidden" onchange="importDatabase(event)">
+                        <label for="import-file" class="cursor-pointer text-slate-300 hover:text-[#c4a46c] flex flex-col items-center justify-center gap-2">
+                            <i class="fa-solid fa-cloud-arrow-up text-4xl mb-2 text-slate-600"></i>
+                            <span class="font-bold text-sm">Select Database File</span>
+                            <span class="text-[10px] text-slate-500">Supports HTML / JSON backups</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- FOOTER -->
+    <footer class="bg-slate-950/80 border-t border-slate-900 py-5 px-6 text-center text-xs text-slate-500 no-print">
+        <div class="max-w-7xl mx-auto flex flex-col md:flex-row justify-between items-center gap-2">
+            <span>© 2026 G. Mustafa Fashion Tailors. Dedicated Cloud Server Sync Active.</span>
+            <span class="text-[#c4a46c]/70 font-semibold"><i class="fa-solid fa-shield-halved mr-1"></i> SSL Protected Database Connection</span>
+        </div>
+    </footer>
+
+    <!-- RECEIPT AREA FOR INVOICES -->
+    <div id="receipt-print-area" class="hidden p-8 text-black bg-white max-w-md mx-auto rounded font-sans">
+        <div class="text-center pb-3 mb-3 border-b-2 border-dashed border-gray-400">
+            <h1 class="text-xl font-bold uppercase tracking-tight text-gray-800 luxury-font">G. Mustafa Fashion</h1>
+            <p class="text-[10px] tracking-wider text-gray-500">Premium Tailoring Boutique</p>
+            <p class="text-[8px] text-gray-400">Karachi, Sindh, Pakistan</p>
+        </div>
+        
+        <div class="grid grid-cols-2 text-[11px] gap-y-1 mb-3 text-gray-700">
+            <div><span class="font-semibold text-gray-900">Receipt No:</span> <span id="r-order-no" class="font-bold">-</span></div>
+            <div class="text-right"><span class="font-semibold text-gray-900">Date:</span> <span id="r-order-date">-</span></div>
+            <div><span class="font-semibold text-gray-900">Customer ID:</span> <span id="r-cust-id">-</span></div>
+            <div class="text-right"><span class="font-semibold text-gray-900">Delivery Target:</span> <span id="r-delivery-date" class="font-bold">-</span></div>
+        </div>
+
+        <div class="bg-gray-50 p-2 rounded text-[11px] mb-3 border border-gray-200">
+            <p class="mb-0.5"><span class="font-semibold text-gray-800">Client Name:</span> <span id="r-cust-name" class="font-bold">-</span></p>
+            <p><span class="font-semibold text-gray-800">Contact:</span> <span id="r-cust-mobile" class="font-mono font-semibold">-</span></p>
+        </div>
+
+        <div class="mb-3">
+            <table class="w-full text-left text-[11px] border-collapse">
+                <thead>
+                    <tr class="border-b border-gray-300 text-gray-600 uppercase tracking-wider text-[9px]">
+                        <th class="pb-1">Description</th>
+                        <th class="pb-1 text-center">Qty</th>
+                        <th class="pb-1 text-right">Price</th>
+                    </tr>
+                </thead>
+                <tbody class="text-gray-800 divide-y divide-gray-100">
+                    <tr>
+                        <td class="py-1.5 font-medium" id="r-dress-desc">-</td>
+                        <td class="py-1.5 text-center font-bold" id="r-qty">1</td>
+                        <td class="py-1.5 text-right font-bold" id="r-gross-price">Rs. 0</td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+
+        <div class="border-t border-gray-300 pt-2 mb-3 space-y-1 text-[11px] text-gray-700">
+            <div class="flex justify-between font-semibold text-gray-900">
+                <span>Stitching Cost:</span>
+                <span id="r-stitching-cost">Rs. 0</span>
+            </div>
+            <div class="flex justify-between text-gray-700 font-semibold">
+                <span>Discount Allowed:</span>
+                <span id="r-discount-value">- Rs. 0</span>
+            </div>
+            <div class="flex justify-between font-bold text-gray-950 text-xs border-t border-gray-200 pt-1">
+                <span>Final Payable Total:</span>
+                <span id="r-net-total">Rs. 0</span>
+            </div>
+            <div class="flex justify-between text-emerald-800 font-semibold">
+                <span>Advance Deposited:</span>
+                <span id="r-advance-paid">Rs. 0</span>
+            </div>
+            <div class="flex justify-between text-rose-800 border-t border-dashed border-gray-300 pt-1 font-bold text-xs">
+                <span>Remaining Balance Due:</span>
+                <span id="r-balance-due">Rs. 0</span>
+            </div>
+        </div>
+
+        <div class="border-t border-gray-300 pt-2 text-[10px]">
+            <h4 class="font-bold text-[9px] uppercase text-gray-500 tracking-wider mb-1">Recorded Sizing Details</h4>
+            <div id="r-sizing-highlights" class="space-y-1.5 text-[9px] text-gray-600 bg-gray-50 p-2 rounded border border-gray-200">
+                <!-- Sizing lists inject dynamically -->
+            </div>
+        </div>
+
+        <div class="text-center pt-3 border-t border-dashed border-gray-300 text-[9px] text-gray-500 space-y-0.5 animate-pulse">
+            <p class="font-semibold text-gray-800">Thank you for choosing G. Mustafa Fashion!</p>
+            <p>Please present this receipt upon collecting your order.</p>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRMATION DELETION MODAL -->
+    <div id="delete-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+        <div class="premium-card rounded-2xl max-w-sm w-full p-6 text-center border-t-4 border-t-rose-500">
+            <span class="text-rose-500 text-5xl mb-4 block"><i class="fa-solid fa-triangle-exclamation"></i></span>
+            <h4 id="delete-modal-title" class="text-lg font-bold text-slate-100 mb-2 luxury-font">Delete Client?</h4>
+            <p class="text-xs text-slate-400 mb-6 leading-relaxed">Are you sure you want to delete <span id="delete-cust-name" class="font-bold text-[#c4a46c]">this customer</span>? This action is permanent and cannot be undone.</p>
+            
+            <div class="flex gap-3 justify-center">
+                <button id="confirm-delete-btn" class="bg-rose-600 hover:bg-rose-700 text-white font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-lg transition-all">
+                    Yes, Delete Permanent
+                </button>
+                <button onclick="closeDeleteModal()" class="bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs uppercase tracking-wider py-2.5 px-4 rounded-lg transition-all">
+                    Cancel
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- FIREBASE SERVICES SETUP -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js';
+        import { getAuth, signInWithEmailAndPassword, createUserWithEmailAndPassword, signOut, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js';
+        import { getFirestore, doc, setDoc, deleteDoc, collection, onSnapshot } from 'https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js';
+
+        // Core App Identifiers & Default Sandbox Keys
+        let appId = "g-mustafa-fashion-app";
+        let defaultFirebaseConfig = {
+            apiKey: "", // Left blank intentionally for runtime/environment injection
+            authDomain: "g-mustafa-fashion.firebaseapp.com",
+            projectId: "g-mustafa-fashion",
+            storageBucket: "g-mustafa-fashion.appspot.com",
+            messagingSenderId: "1234567890",
+            appId: "1:1234:web:abcd"
+        };
+
+        // Hydrate configuration from local storage if previously saved
+        const localSavedKeys = localStorage.getItem('g_mustafa_firebase_config_keys');
+        const localSavedAppId = localStorage.getItem('g_mustafa_workspace_app_id');
+        
+        if (localSavedKeys) {
+            defaultFirebaseConfig = JSON.parse(localSavedKeys);
+        }
+        if (localSavedAppId) {
+            appId = localSavedAppId;
+        }
+
+        // Initialize variables
+        let app, auth, db;
+        let customers = [];
+        let orders = [];
+        let currentUser = null;
+        
+        let customerIdToDelete = null;
+        let orderIdToDelete = null;
+
+        // Custom Notification Controller
+        window.showNotification = (message, type = 'success') => {
+            const toast = document.createElement('div');
+            toast.className = `fixed bottom-5 right-5 z-50 flex items-center gap-3 px-5 py-3.5 rounded-xl shadow-2xl border transition-all transform translate-y-10 opacity-0 duration-300`;
+            
+            if (type === 'success') {
+                toast.className += ' bg-emerald-950/95 border-emerald-500/30 text-emerald-300';
+                toast.innerHTML = `<i class="fa-solid fa-circle-check text-emerald-500 text-lg"></i> <span class="text-xs font-semibold">${message}</span>`;
+            } else if (type === 'error') {
+                toast.className += ' bg-rose-950/95 border-rose-500/30 text-rose-300';
+                toast.innerHTML = `<i class="fa-solid fa-circle-exclamation text-rose-500 text-lg"></i> <span class="text-xs font-semibold">${message}</span>`;
+            } else {
+                toast.className += ' bg-amber-950/95 border-[#c4a46c]/30 text-[#e5d4b3]';
+                toast.innerHTML = `<i class="fa-solid fa-bell text-[#c4a46c] text-lg"></i> <span class="text-xs font-semibold">${message}</span>`;
+            }
+            
+            document.body.appendChild(toast);
+            setTimeout(() => toast.classList.remove('translate-y-10', 'opacity-0'), 50);
+            setTimeout(() => {
+                toast.classList.add('translate-y-10', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 3500);
+        };
+
+        // Try to boot up Firebase, if apiKey is missing display configuration module
+        function initFirebaseServices() {
+            if (!defaultFirebaseConfig.apiKey) {
+                document.getElementById('setup-config-modal').classList.remove('hidden');
+                return false;
+            }
+            try {
+                app = initializeApp(defaultFirebaseConfig);
+                auth = getAuth(app);
+                db = getFirestore(app);
+                return true;
+            } catch (err) {
+                showNotification("Firebase link failed. Check config.", "error");
+                document.getElementById('setup-config-modal').classList.remove('hidden');
+                return false;
+            }
+        }
+
+        // Setup Manual Custom Keys
+        window.saveFirebaseSetupKeys = () => {
+            const jsonText = document.getElementById('setup-config-json').value.trim();
+            const chosenId = document.getElementById('setup-app-id').value.trim();
+            if (!jsonText || !chosenId) {
+                showNotification("Please provide both values.", "error");
+                return;
+            }
+            try {
+                const parsed = JSON.parse(jsonText);
+                localStorage.setItem('g_mustafa_firebase_config_keys', JSON.stringify(parsed));
+                localStorage.setItem('g_mustafa_workspace_app_id', chosenId);
+                
+                showNotification("Cloud config saved! Reloading...", "success");
+                setTimeout(() => location.reload(), 1000);
+            } catch (err) {
+                showNotification("Invalid JSON format.", "error");
+            }
+        };
+
+        window.triggerSetupModal = () => {
+            document.getElementById('setup-config-json').value = JSON.stringify(defaultFirebaseConfig, null, 2);
+            document.getElementById('setup-app-id').value = appId;
+            document.getElementById('setup-config-modal').classList.remove('hidden');
+        };
+
+        // Auth Operations
+        window.handleCloudLogin = async () => {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const log = document.getElementById('auth-error-log');
+            
+            if (!email || !password) {
+                log.innerText = "Please fill out all email/password fields.";
+                return;
+            }
+            
+            log.innerText = "Connecting secure portal...";
+            try {
+                await signInWithEmailAndPassword(auth, email, password);
+                log.innerText = "";
+            } catch (err) {
+                log.innerText = err.message.replace("Firebase: ", "");
+            }
+        };
+
+        window.handleCloudRegister = async () => {
+            const email = document.getElementById('auth-email').value.trim();
+            const password = document.getElementById('auth-password').value;
+            const log = document.getElementById('auth-error-log');
+
+            if (!email || !password) {
+                log.innerText = "Provide email and password to register.";
+                return;
+            }
+
+            log.innerText = "Registering new account on cloud...";
+            try {
+                await createUserWithEmailAndPassword(auth, email, password);
+                log.innerText = "";
+                showNotification("Account created successfully!", "success");
+            } catch (err) {
+                log.innerText = err.message.replace("Firebase: ", "");
+            }
+        };
+
+        window.handleCloudLogout = async () => {
+            await signOut(auth);
+            location.reload();
+        };
+
+        // Real-Time Cloud Listeners (RULE 1 & RULE 2 applied)
+        function startRealTimeListeners() {
+            if (!currentUser) return;
+            const userId = currentUser.uid;
+
+            // Strict collection path for customer directory
+            const custColl = collection(db, 'artifacts', appId, 'users', userId, 'customers');
+            onSnapshot(custColl, (snapshot) => {
+                customers = [];
+                snapshot.forEach(doc => {
+                    customers.push(doc.data());
+                });
+                updateStats();
+                populateCustomersDropdown();
+                renderDashboardTables();
+                updateFormNextIDs();
+            }, (err) => {
+                showNotification("Database Sync Error: " + err.message, "error");
+            });
+
+            // Strict collection path for orders ledger
+            const ordColl = collection(db, 'artifacts', appId, 'users', userId, 'orders');
+            onSnapshot(ordColl, (snapshot) => {
+                orders = [];
+                snapshot.forEach(doc => {
+                    orders.push(doc.data());
+                });
+                updateStats();
+                renderDashboardTables();
+                updateFormNextIDs();
+            }, (err) => {
+                showNotification("Database Sync Error: " + err.message, "error");
+            });
+        }
+
+        // --- CORE APPLICATION VIEWS AND UTILITIES ---
+
+        window.switchTab = (tabId) => {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.add('hidden');
+                tab.classList.remove('block');
+            });
+            
+            document.getElementById(tabId).classList.remove('hidden');
+            document.getElementById(tabId).classList.add('block');
+
+            document.querySelectorAll('.tab-btn').forEach(btn => {
+                btn.classList.remove('border-[#c4a46c]', 'text-[#c4a46c]');
+                btn.classList.add('border-transparent', 'text-slate-400');
+            });
+
+            const activeBtn = document.getElementById(`btn-${tabId}`);
+            activeBtn.classList.remove('border-transparent', 'text-slate-400');
+            activeBtn.classList.add('border-[#c4a46c]', 'text-[#c4a46c]');
+        };
+
+        function updateStats() {
+            document.getElementById('stat-total-cust').innerText = customers.length;
+            const pending = orders.filter(o => o.status === 'Pending').length;
+            const delivered = orders.filter(o => o.status === 'Delivered').length;
+            
+            document.getElementById('stat-pending-orders').innerText = pending;
+            document.getElementById('stat-delivered-orders').innerText = delivered;
+
+            const totalNetRevenue = orders.reduce((sum, o) => sum + Number(o.netAmount || o.total || 0), 0);
+            document.getElementById('stat-revenue').innerText = `Rs. ${totalNetRevenue.toLocaleString()}`;
+        }
+
+        function getNextCustomerId() {
+            if (customers.length === 0) return 'C-0001';
+            const sorted = [...customers].sort((a,b) => a.id.localeCompare(b.id));
+            const lastId = sorted[sorted.length - 1].id;
+            const lastNum = parseInt(lastId.split('-')[1]) || 0;
+            return `C-${String(lastNum + 1).padStart(4, '0')}`;
+        }
+
+        function getNextOrderNo() {
+            if (orders.length === 0) return 'ORD-0001';
+            const sorted = [...orders].sort((a,b) => a.orderNo.localeCompare(b.orderNo));
+            const lastNo = sorted[sorted.length - 1].orderNo;
+            const lastNum = parseInt(lastNo.split('-')[1]) || 0;
+            return `ORD-${String(lastNum + 1).padStart(4, '0')}`;
+        }
+
+        function updateFormNextIDs() {
+            document.getElementById('form-cust-id').innerText = `ID: ${getNextCustomerId()}`;
+            document.getElementById('form-order-no').innerText = getNextOrderNo();
+        }
+
+        function populateCustomersDropdown() {
+            const dropdown = document.getElementById('order-cust-select');
+            dropdown.innerHTML = '<option value="">-- Choose Registered Customer --</option>';
+            customers.forEach(cust => {
+                const opt = document.createElement('option');
+                opt.value = cust.id;
+                opt.innerText = `${cust.name} (${cust.id}) - ${cust.mobile}`;
+                dropdown.appendChild(opt);
+            });
+        }
+
+        window.searchCustomer = () => {
+            const input = document.getElementById('search-input').value.toLowerCase();
+            const resultsContainer = document.getElementById('search-results-container');
+            
+            if (input.trim() === '') {
+                resultsContainer.classList.add('hidden');
+                return;
+            }
+
+            const filtered = customers.filter(c => c.name.toLowerCase().includes(input) || c.mobile.includes(input));
+            resultsContainer.innerHTML = '';
+            
+            if (filtered.length > 0) {
+                resultsContainer.classList.remove('hidden');
+                filtered.forEach(c => {
+                    const card = `
+                        <div class="premium-card rounded-xl p-4 flex flex-col justify-between border border-[#c4a46c]/10">
+                            <div>
+                                <div class="flex justify-between items-start mb-2">
+                                    <h4 class="font-bold text-slate-100 text-sm">${c.name}</h4>
+                                    <span class="text-[10px] text-[#c4a46c] bg-[#c4a46c]/10 px-2 py-0.5 rounded font-mono font-bold">${c.id}</span>
+                                </div>
+                                <p class="text-xs text-slate-400 mb-1"><i class="fa-solid fa-phone text-slate-500 mr-2"></i>${c.mobile}</p>
+                                <p class="text-xs text-slate-400 mb-2"><i class="fa-solid fa-location-dot text-slate-500 mr-2"></i>${c.address || 'N/A'}</p>
+                            </div>
+                            <div class="flex gap-2 pt-2 border-t border-slate-900">
+                                <button onclick="editCustomer('${c.id}')" class="flex-grow text-xs bg-slate-800 hover:bg-slate-700 text-amber-400 py-2 rounded-lg font-bold text-center transition-colors">
+                                    <i class="fa-solid fa-ruler mr-1"></i> Sizing
+                                </button>
+                                <button onclick="quickOrder('${c.id}')" class="flex-grow text-xs bg-[#c4a46c] hover:bg-[#8c7146] text-slate-950 py-2 rounded-lg font-bold text-center transition-colors">
+                                    <i class="fa-solid fa-cart-plus mr-1"></i> Book
+                                </button>
+                                <button onclick="openDeleteCustModal('${c.id}', '${c.name}')" class="bg-rose-950/40 hover:bg-rose-900 text-rose-400 hover:text-white px-2.5 rounded-lg border border-rose-500/20 transition-all">
+                                    <i class="fa-solid fa-trash-can"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+                    resultsContainer.insertAdjacentHTML('beforeend', card);
+                });
+            } else {
+                resultsContainer.classList.remove('hidden');
+                resultsContainer.innerHTML = `
+                    <div class="col-span-full text-center py-5 text-slate-500 bg-slate-900/20 rounded-xl border border-slate-900">
+                        <i class="fa-solid fa-user-slash text-2xl mb-2 block text-slate-600"></i> No customer found matching this info.
+                    </div>
+                `;
+            }
+        };
+
+        window.quickOrder = (custId) => {
+            switchTab('order-tab');
+            document.getElementById('order-cust-select').value = custId;
+            onOrderCustomerChange();
+        };
+
+        window.editCustomer = (id) => {
+            const c = customers.find(item => item.id === id);
+            if (!c) return;
+
+            switchTab('customer-tab');
+
+            document.getElementById('form-cust-id').innerText = `ID: ${c.id}`;
+            document.getElementById('cust-name').value = c.name;
+            document.getElementById('cust-father').value = c.father || '';
+            document.getElementById('cust-mobile').value = c.mobile;
+            document.getElementById('cust-address').value = c.address || '';
+
+            const m = c.measurements || {};
+            const shir = m.shirt || {};
+            const k = m.kurta || {};
+            const s = m.shalwar || {};
+            const p = m.pant || {};
+            const coat = m.coat || {};
+            const sh = m.sherwani || {};
+
+            document.getElementById('m-shir-length').value = shir.length || '';
+            document.getElementById('m-shir-chest').value = shir.chest || '';
+            document.getElementById('m-shir-waist').value = shir.waist || '';
+            document.getElementById('m-shir-shoulder').value = shir.shoulder || '';
+            document.getElementById('m-shir-sleeve').value = shir.sleeve || '';
+            document.getElementById('m-shir-collar').value = shir.collar || '';
+            document.getElementById('m-shir-cuff').value = shir.cuff || '';
+            document.getElementById('m-shir-custom').value = shir.custom || '';
+
+            document.getElementById('m-k-length').value = k.length || '';
+            document.getElementById('m-k-chest').value = k.chest || '';
+            document.getElementById('m-k-waist').value = k.waist || '';
+            document.getElementById('m-k-hip').value = k.hip || '';
+            document.getElementById('m-k-shoulder').value = k.shoulder || '';
+            document.getElementById('m-k-sleeve').value = k.sleeve || '';
+            document.getElementById('m-k-armhole').value = k.armhole || '';
+            document.getElementById('m-k-collar').value = k.collar || '';
+            document.getElementById('m-k-cuff').value = k.cuff || '';
+            document.getElementById('m-k-fneck').value = k.fneck || '';
+            document.getElementById('m-k-bneck').value = k.bneck || '';
+            document.getElementById('m-k-custom').value = k.custom || '';
+
+            document.getElementById('m-s-length').value = s.length || '';
+            document.getElementById('m-s-waist').value = s.waist || '';
+            document.getElementById('m-s-bottom').value = s.bottom || '';
+            document.getElementById('m-s-thigh').value = s.thigh || '';
+            document.getElementById('m-s-custom').value = s.custom || '';
+
+            document.getElementById('m-p-length').value = p.length || '';
+            document.getElementById('m-p-waist').value = p.waist || '';
+            document.getElementById('m-p-hip').value = p.hip || '';
+            document.getElementById('m-p-thigh').value = p.thigh || '';
+            document.getElementById('m-p-knee').value = p.knee || '';
+            document.getElementById('m-p-bottom').value = p.bottom || '';
+            document.getElementById('m-p-custom').value = p.custom || '';
+
+            document.getElementById('m-c-length').value = coat.length || '';
+            document.getElementById('m-c-chest').value = coat.chest || '';
+            document.getElementById('m-c-waist').value = coat.waist || '';
+            document.getElementById('m-c-shoulder').value = coat.shoulder || '';
+            document.getElementById('m-c-sleeve').value = coat.sleeve || '';
+            document.getElementById('m-c-custom').value = coat.custom || '';
+
+            document.getElementById('m-sh-length').value = sh.length || '';
+            document.getElementById('m-sh-chest').value = sh.chest || '';
+            document.getElementById('m-sh-waist').value = sh.waist || '';
+            document.getElementById('m-sh-hip').value = sh.hip || '';
+            document.getElementById('m-sh-shoulder').value = sh.shoulder || '';
+            document.getElementById('m-sh-sleeve').value = sh.sleeve || '';
+            document.getElementById('m-sh-custom').value = sh.custom || '';
+        };
+
+        // Complete Save Profile with Direct Firebase Upload (Rule 3 Guarded)
+        window.saveCustomer = async () => {
+            if (!currentUser) return;
+            const userId = currentUser.uid;
+
+            const name = document.getElementById('cust-name').value.trim();
+            const mobile = document.getElementById('cust-mobile').value.trim();
+            const father = document.getElementById('cust-father').value.trim();
+            const address = document.getElementById('cust-address').value.trim();
+
+            if (!name || !mobile) {
+                showNotification('Name and Mobile fields are required.', 'error');
+                return;
+            }
+
+            const currentIdText = document.getElementById('form-cust-id').innerText.replace('ID: ', '').trim();
+            const isEditing = customers.some(item => item.id === currentIdText);
+            const custId = isEditing ? currentIdText : getNextCustomerId();
+
+            const customerObj = {
+                id: custId,
+                name: name,
+                father: father,
+                mobile: mobile,
+                address: address,
+                date: isEditing ? (customers.find(item => item.id === custId).date || new Date().toISOString().split('T')[0]) : new Date().toISOString().split('T')[0],
+                lastUpdated: Date.now(),
+                measurements: {
+                    shirt: {
+                        length: document.getElementById('m-shir-length').value,
+                        chest: document.getElementById('m-shir-chest').value,
+                        waist: document.getElementById('m-shir-waist').value,
+                        shoulder: document.getElementById('m-shir-shoulder').value,
+                        sleeve: document.getElementById('m-shir-sleeve').value,
+                        collar: document.getElementById('m-shir-collar').value,
+                        cuff: document.getElementById('m-shir-cuff').value,
+                        custom: document.getElementById('m-shir-custom').value
+                    },
+                    kurta: {
+                        length: document.getElementById('m-k-length').value,
+                        chest: document.getElementById('m-k-chest').value,
+                        waist: document.getElementById('m-k-waist').value,
+                        hip: document.getElementById('m-k-hip').value,
+                        shoulder: document.getElementById('m-k-shoulder').value,
+                        sleeve: document.getElementById('m-k-sleeve').value,
+                        armhole: document.getElementById('m-k-armhole').value,
+                        collar: document.getElementById('m-k-collar').value,
+                        cuff: document.getElementById('m-k-cuff').value,
+                        fneck: document.getElementById('m-k-fneck').value,
+                        bneck: document.getElementById('m-k-bneck').value,
+                        custom: document.getElementById('m-k-custom').value
+                    },
+                    shalwar: {
+                        length: document.getElementById('m-s-length').value,
+                        waist: document.getElementById('m-s-waist').value,
+                        bottom: document.getElementById('m-s-bottom').value,
+                        thigh: document.getElementById('m-s-thigh').value,
+                        custom: document.getElementById('m-s-custom').value
+                    },
+                    pant: {
+                        length: document.getElementById('m-p-length').value,
+                        waist: document.getElementById('m-p-waist').value,
+                        hip: document.getElementById('m-p-hip').value,
+                        thigh: document.getElementById('m-p-thigh').value,
+                        knee: document.getElementById('m-p-knee').value,
+                        bottom: document.getElementById('m-p-bottom').value,
+                        custom: document.getElementById('m-p-custom').value
+                    },
+                    coat: {
+                        length: document.getElementById('m-c-length').value,
+                        chest: document.getElementById('m-c-chest').value,
+                        waist: document.getElementById('m-c-waist').value,
+                        shoulder: document.getElementById('m-c-shoulder').value,
+                        sleeve: document.getElementById('m-c-sleeve').value,
+                        custom: document.getElementById('m-c-custom').value
+                    },
+                    sherwani: {
+                        length: document.getElementById('m-sh-length').value,
+                        chest: document.getElementById('m-sh-chest').value,
+                        waist: document.getElementById('m-sh-waist').value,
+                        hip: document.getElementById('m-sh-hip').value,
+                        shoulder: document.getElementById('m-sh-shoulder').value,
+                        sleeve: document.getElementById('m-sh-sleeve').value,
+                        custom: document.getElementById('m-sh-custom').value
+                    }
+                }
+            };
+
+            // RULE 1 path structure for writing private users metrics
+            const docRef = doc(db, 'artifacts', appId, 'users', userId, 'customers', custId);
+            await setDoc(docRef, customerObj);
+
+            showNotification(`Sizing record for ${name} saved on Cloud.`, 'success');
+            clearCustomerForm();
+            switchTab('dashboard-tab');
+        };
+
+        window.clearCustomerForm = () => {
+            document.getElementById('cust-name').value = '';
+            document.getElementById('cust-father').value = '';
+            document.getElementById('cust-mobile').value = '';
+            document.getElementById('cust-address').value = '';
+
+            const measurementInputs = document.querySelectorAll('[id^="m-"]');
+            measurementInputs.forEach(input => input.value = '');
+            updateFormNextIDs();
+        };
+
+        window.calculateBalance = () => {
+            const total = Number(document.getElementById('order-total').value) || 0;
+            const discount = Number(document.getElementById('order-discount').value) || 0;
+            const netAmount = Math.max(0, total - discount);
+            document.getElementById('order-net-amount').value = netAmount;
+
+            const adv = Number(document.getElementById('order-advance').value) || 0;
+            const bal = netAmount - adv;
+            document.getElementById('order-balance').value = bal;
+        };
+
+        window.onOrderCustomerChange = () => {
+            const custId = document.getElementById('order-cust-select').value;
+            if (!custId) return;
+            
+            const cust = customers.find(c => c.id === custId);
+            if (!cust) return;
+
+            document.getElementById('order-dress-type').value = 'Kurta Shalwar';
+            document.getElementById('order-date').value = new Date().toISOString().split('T')[0];
+            
+            const deliveryDate = new Date();
+            deliveryDate.setDate(deliveryDate.getDate() + 14);
+            document.getElementById('order-delivery-date').value = deliveryDate.toISOString().split('T')[0];
+        };
+
+        // Book Order Entry directly synced to Firebase (Rule 3 Guarded)
+        window.bookOrder = async () => {
+            if (!currentUser) return;
+            const userId = currentUser.uid;
+
+            const custId = document.getElementById('order-cust-select').value;
+            const dressType = document.getElementById('order-dress-type').value.trim();
+            const qty = Number(document.getElementById('order-qty').value) || 1;
+            const orderDate = document.getElementById('order-date').value;
+            const deliveryDate = document.getElementById('order-delivery-date').value;
+            
+            const total = Number(document.getElementById('order-total').value) || 0;
+            const discount = Number(document.getElementById('order-discount').value) || 0;
+            const netAmount = Number(document.getElementById('order-net-amount').value) || 0;
+            const advance = Number(document.getElementById('order-advance').value) || 0;
+            const balance = Number(document.getElementById('order-balance').value) || 0;
+            const status = document.getElementById('order-status').value;
+
+            const printShirt = document.getElementById('print-pref-shirt').checked;
+            const printKurta = document.getElementById('print-pref-kurta').checked;
+            const printShalwar = document.getElementById('print-pref-shalwar').checked;
+            const printPant = document.getElementById('print-pref-pant').checked;
+            const printCoat = document.getElementById('print-pref-coat').checked;
+            const printSherwani = document.getElementById('print-pref-sherwani').checked;
+
+            if (!custId || !dressType || !total || !orderDate || !deliveryDate) {
+                showNotification('Link customer, select dress and specify charges.', 'error');
+                return;
+            }
+
+            const cust = customers.find(c => c.id === custId);
+            if (!cust) return;
+
+            const orderNo = getNextOrderNo();
+
+            const orderObj = {
+                orderNo: orderNo,
+                custId: custId,
+                custName: cust.name,
+                dressType: dressType,
+                qty: qty,
+                orderDate: orderDate,
+                deliveryDate: deliveryDate,
+                total: total,
+                discount: discount,
+                netAmount: netAmount,
+                advance: advance,
+                balance: balance,
+                status: status,
+                lastUpdated: Date.now(),
+                printPrefs: {
+                    shirt: printShirt, kurta: printKurta, shalwar: printShalwar,
+                    pant: printPant, coat: printCoat, sherwani: printSherwani
+                }
+            };
+
+            // RULE 1 path structure for writing private users orders
+            const docRef = doc(db, 'artifacts', appId, 'users', userId, 'orders', orderNo);
+            await setDoc(docRef, orderObj);
+
+            showNotification(`Stitching Order registered on Cloud! No: ${orderNo}`, 'success');
+            clearOrderForm();
+            switchTab('dashboard-tab');
+        };
+
+        window.clearOrderForm = () => {
+            document.getElementById('order-cust-select').value = '';
+            document.getElementById('order-dress-type').value = '';
+            document.getElementById('order-qty').value = '1';
+            document.getElementById('order-date').value = '';
+            document.getElementById('order-delivery-date').value = '';
+            document.getElementById('order-total').value = '';
+            document.getElementById('order-discount').value = '0';
+            document.getElementById('order-net-amount').value = '0';
+            document.getElementById('order-advance').value = '0';
+            document.getElementById('order-balance').value = '0';
+            document.getElementById('order-status').value = 'Pending';
+            
+            document.getElementById('print-pref-shirt').checked = true;
+            document.getElementById('print-pref-kurta').checked = true;
+            document.getElementById('print-pref-shalwar').checked = true;
+            document.getElementById('print-pref-pant').checked = true;
+            document.getElementById('print-pref-coat').checked = true;
+            document.getElementById('print-pref-sherwani').checked = true;
+            updateFormNextIDs();
+        };
+
+        window.toggleOrderStatus = async (orderNo) => {
+            if (!currentUser) return;
+            const userId = currentUser.uid;
+
+            const o = orders.find(item => item.orderNo === orderNo);
+            if (!o) return;
+
+            const nextStatus = o.status === 'Pending' ? 'Delivered' : 'Pending';
+            const docRef = doc(db, 'artifacts', appId, 'users', userId, 'orders', orderNo);
+            await setDoc(docRef, { ...o, status: nextStatus, lastUpdated: Date.now() });
+
+            showNotification(`Order status toggled to: ${nextStatus}`, 'info');
+        };
+
+        window.openDeleteCustModal = (id, name) => {
+            customerIdToDelete = id;
+            orderIdToDelete = null;
+            document.getElementById('delete-modal-title').innerText = "Delete Client?";
+            document.getElementById('delete-cust-name').innerText = name;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        };
+
+        window.openDeleteOrderModal = (orderNo) => {
+            orderIdToDelete = orderNo;
+            customerIdToDelete = null;
+            document.getElementById('delete-modal-title').innerText = "Delete Order?";
+            document.getElementById('delete-cust-name').innerText = orderNo;
+            document.getElementById('delete-modal').classList.remove('hidden');
+        };
+
+        window.closeDeleteModal = () => {
+            document.getElementById('delete-modal').classList.add('hidden');
+            customerIdToDelete = null;
+            orderIdToDelete = null;
+        };
+
+        // Complete deletion trigger with real-time firestore delete routines
+        document.getElementById('confirm-delete-btn').onclick = async function() {
+            if (!currentUser) return;
+            const userId = currentUser.uid;
+
+            if (customerIdToDelete) {
+                const docRef = doc(db, 'artifacts', appId, 'users', userId, 'customers', customerIdToDelete);
+                await deleteDoc(docRef);
+                showNotification('Customer profile permanently deleted.', 'success');
+            } else if (orderIdToDelete) {
+                const docRef = doc(db, 'artifacts', appId, 'users', userId, 'orders', orderIdToDelete);
+                await deleteDoc(docRef);
+                showNotification(`Order ${orderIdToDelete} permanently removed.`, 'success');
+            }
+            closeDeleteModal();
+        };
+
+        // Render Tables on Dashboard dynamically (Ref: image_3cf482.png)
+        function renderDashboardTables() {
+            const ordersTBody = document.getElementById('recent-orders-table-body');
+            ordersTBody.innerHTML = '';
+            
+            const recentOrders = [...orders].reverse().slice(0, 10);
+            
+            if (recentOrders.length === 0) {
+                ordersTBody.innerHTML = `
+                    <tr>
+                        <td colspan="6" class="py-4 text-center text-slate-500 font-medium">No order logs entered yet.</td>
+                    </tr>
+                `;
+            } else {
+                recentOrders.forEach(o => {
+                    const statusColor = o.status === 'Pending' ? 'text-rose-400 bg-rose-500/15 border-rose-500/30' : 'text-emerald-400 bg-emerald-500/15 border-emerald-500/30';
+                    const row = `
+                        <tr class="border-b border-slate-900/50 hover:bg-slate-900/40">
+                            <td class="py-3 px-1 font-bold text-[#c4a46c] font-mono">${o.orderNo}</td>
+                            <td class="py-3 font-semibold">${o.custName}</td>
+                            <td class="py-3 text-slate-400">${o.dressType}</td>
+                            <td class="py-3 font-mono text-slate-400">${o.deliveryDate}</td>
+                            <td class="py-3">
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold border ${statusColor}">
+                                    ${o.status}
+                                </span>
+                            </td>
+                            <td class="py-3 text-right">
+                                <div class="flex gap-2 justify-end">
+                                    <button onclick="toggleOrderStatus('${o.orderNo}')" class="text-[10px] bg-slate-800 hover:bg-slate-700 text-slate-300 py-1 px-2.5 rounded font-bold transition-all">
+                                        <i class="fa-solid fa-arrows-rotate mr-1"></i> Status
+                                    </button>
+                                    <button onclick="printReceipt('${o.orderNo}')" class="text-[10px] bg-[#c4a46c] hover:bg-[#8c7146] text-slate-950 font-bold py-1 px-2.5 rounded transition-all">
+                                        <i class="fa-solid fa-print mr-1"></i> Print
+                                    </button>
+                                    <button onclick="openDeleteOrderModal('${o.orderNo}')" class="text-[10px] bg-rose-950/40 hover:bg-rose-900 border border-rose-500/20 text-rose-400 hover:text-white py-1 px-2.5 rounded font-bold transition-all" title="Delete Order Permanently">
+                                        <i class="fa-solid fa-trash mr-1"></i> Delete
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                    `;
+                    ordersTBody.insertAdjacentHTML('beforeend', row);
+                });
+            }
+
+            const custTBody = document.getElementById('recent-cust-table-body');
+            custTBody.innerHTML = '';
+            
+            customers.forEach(c => {
+                const row = `
+                    <tr class="border-b border-slate-900/50 hover:bg-slate-900/40">
+                        <td class="py-3.5 text-[#c4a46c] font-bold font-mono">${c.id}</td>
+                        <td class="py-3.5 font-semibold">${c.name}</td>
+                        <td class="py-3.5 text-slate-400 font-mono">${c.mobile}</td>
+                        <td class="py-3.5 text-right">
+                            <div class="flex gap-2 justify-end">
+                                <button onclick="editCustomer('${c.id}')" class="text-[10px] bg-slate-800 hover:bg-slate-750 text-amber-400 py-1.5 px-3 rounded-lg font-bold">
+                                    <i class="fa-solid fa-edit mr-1"></i> Sizing
+                                </button>
+                                <button onclick="openDeleteCustModal('${c.id}', '${c.name}')" class="text-[10px] bg-rose-950/40 hover:bg-rose-900 border border-rose-500/20 text-rose-400 hover:text-white py-1.5 px-3 rounded-lg font-bold transition-all">
+                                    <i class="fa-solid fa-trash-can mr-1"></i> Delete
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+                custTBody.insertAdjacentHTML('beforeend', row);
+            });
+        }
+
+        window.printReceipt = (orderNo) => {
+            const o = orders.find(item => item.orderNo === orderNo);
+            if (!o) return;
+
+            const c = customers.find(item => item.id === o.custId);
+            if (!c) return;
+
+            document.getElementById('r-order-no').innerText = o.orderNo;
+            document.getElementById('r-order-date').innerText = o.orderDate;
+            document.getElementById('r-cust-id').innerText = o.custId;
+            document.getElementById('r-delivery-date').innerText = o.deliveryDate;
+            document.getElementById('r-cust-name').innerText = c.name;
+            document.getElementById('r-cust-mobile').innerText = c.mobile;
+            document.getElementById('r-dress-desc').innerText = `${o.dressType} Stitching`;
+            document.getElementById('r-qty').innerText = o.qty;
+            
+            const totalStitching = o.total !== undefined ? o.total : 0;
+            const discountValue = o.discount !== undefined ? o.discount : 0;
+            const netPayable = o.netAmount !== undefined ? o.netAmount : totalStitching;
+            const advanceValue = o.advance !== undefined ? o.advance : 0;
+            const balanceDue = o.balance !== undefined ? o.balance : (netPayable - advanceValue);
+
+            document.getElementById('r-gross-price').innerText = `Rs. ${totalStitching.toLocaleString()}`;
+            document.getElementById('r-stitching-cost').innerText = `Rs. ${totalStitching.toLocaleString()}`;
+            document.getElementById('r-discount-value').innerText = `- Rs. ${discountValue.toLocaleString()}`;
+            document.getElementById('r-net-total').innerText = `Rs. ${netPayable.toLocaleString()}`;
+            document.getElementById('r-advance-paid').innerText = `Rs. ${advanceValue.toLocaleString()}`;
+            document.getElementById('r-balance-due').innerText = `Rs. ${balanceDue.toLocaleString()}`;
+
+            const sizingGrid = document.getElementById('r-sizing-highlights');
+            sizingGrid.innerHTML = '';
+            
+            const shir = c.measurements?.shirt || {};
+            const k = c.measurements?.kurta || {};
+            const s = c.measurements?.shalwar || {};
+            const p = c.measurements?.pant || {};
+            const coat = c.measurements?.coat || {};
+            const sh = c.measurements?.sherwani || {};
+
+            const prefs = o.printPrefs || { shirt: true, kurta: true, shalwar: true, pant: true, coat: true, sherwani: true };
+
+            let sizingHTML = '';
+
+            if (prefs.shirt) {
+                let fields = [];
+                if (shir.length) fields.push(`L: ${shir.length}"`);
+                if (shir.chest) fields.push(`Chest: ${shir.chest}"`);
+                if (shir.waist) fields.push(`Waist: ${shir.waist}"`);
+                if (shir.shoulder) fields.push(`Shoulder: ${shir.shoulder}"`);
+                if (shir.sleeve) fields.push(`Sleeve: ${shir.sleeve}"`);
+                if (shir.collar) fields.push(`Collar: ${shir.collar}"`);
+                if (shir.cuff) fields.push(`Cuff: ${shir.cuff}"`);
+                
+                if (fields.length > 0 || shir.custom) {
+                    sizingHTML += `
+                        <div class="border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
+                            <span class="font-bold text-gray-800 block text-[8.5px] uppercase tracking-wider">Shirt Sizing</span>
+                            ${fields.length > 0 ? `<div class="text-[8.5px] text-gray-700 leading-normal">${fields.join('  |  ')}</div>` : ''}
+                            ${shir.custom ? `<div class="text-[8.5px] text-gray-950 mt-0.5 bg-gray-100 p-1 rounded font-medium"><span class="font-bold text-[#8c7146]">Custom Note:</span> ${shir.custom}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            if (prefs.kurta) {
+                let fields = [];
+                if (k.length) fields.push(`L: ${k.length}"`);
+                if (k.chest) fields.push(`Chest: ${k.chest}"`);
+                if (k.waist) fields.push(`Waist: ${k.waist}"`);
+                if (k.hip) fields.push(`Hip: ${k.hip}"`);
+                if (k.shoulder) fields.push(`Shoulder: ${k.shoulder}"`);
+                if (k.sleeve) fields.push(`Sleeve: ${k.sleeve}"`);
+                if (k.armhole) fields.push(`Armhole: ${k.armhole}"`);
+                if (k.collar) fields.push(`Collar: ${k.collar}"`);
+                if (k.cuff) fields.push(`Cuff: ${k.cuff}"`);
+                if (k.fneck) fields.push(`F.Neck: ${k.fneck}"`);
+                if (k.bneck) fields.push(`B.Neck: ${k.bneck}"`);
+                
+                if (fields.length > 0 || k.custom) {
+                    sizingHTML += `
+                        <div class="border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
+                            <span class="font-bold text-gray-800 block text-[8.5px] uppercase tracking-wider">Kurta Sizing</span>
+                            ${fields.length > 0 ? `<div class="text-[8.5px] text-gray-700 leading-normal">${fields.join('  |  ')}</div>` : ''}
+                            ${k.custom ? `<div class="text-[8.5px] text-gray-950 mt-0.5 bg-gray-100 p-1 rounded font-medium"><span class="font-bold text-[#8c7146]">Custom Note:</span> ${k.custom}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            if (prefs.shalwar) {
+                let fields = [];
+                if (s.length) fields.push(`L: ${s.length}"`);
+                if (s.waist) fields.push(`Waist: ${s.waist}"`);
+                if (s.bottom) fields.push(`Bottom: ${s.bottom}"`);
+                if (s.thigh) fields.push(`Thigh: ${s.thigh}"`);
+                
+                if (fields.length > 0 || s.custom) {
+                    sizingHTML += `
+                        <div class="border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
+                            <span class="font-bold text-gray-800 block text-[8.5px] uppercase tracking-wider">Shalwar Sizing</span>
+                            ${fields.length > 0 ? `<div class="text-[8.5px] text-gray-700 leading-normal">${fields.join('  |  ')}</div>` : ''}
+                            ${s.custom ? `<div class="text-[8.5px] text-gray-950 mt-0.5 bg-gray-100 p-1 rounded font-medium"><span class="font-bold text-[#8c7146]">Custom Note:</span> ${s.custom}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            if (prefs.pant) {
+                let fields = [];
+                if (p.length) fields.push(`L: ${p.length}"`);
+                if (p.waist) fields.push(`Waist: ${p.waist}"`);
+                if (p.hip) fields.push(`Hip: ${p.hip}"`);
+                if (p.thigh) fields.push(`Thigh: ${p.thigh}"`);
+                if (p.knee) fields.push(`Knee: ${p.knee}"`);
+                if (p.bottom) fields.push(`Bottom: ${p.bottom}"`);
+                
+                if (fields.length > 0 || p.custom) {
+                    sizingHTML += `
+                        <div class="border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
+                            <span class="font-bold text-gray-800 block text-[8.5px] uppercase tracking-wider">Pant Sizing</span>
+                            ${fields.length > 0 ? `<div class="text-[8.5px] text-gray-700 leading-normal">${fields.join('  |  ')}</div>` : ''}
+                            ${p.custom ? `<div class="text-[8.5px] text-gray-950 mt-0.5 bg-gray-100 p-1 rounded font-medium"><span class="font-bold text-[#8c7146]">Custom Note:</span> ${p.custom}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            if (prefs.coat) {
+                let fields = [];
+                if (coat.length) fields.push(`L: ${coat.length}"`);
+                if (coat.chest) fields.push(`Chest: ${coat.chest}"`);
+                if (coat.waist) fields.push(`Waist: ${coat.waist}"`);
+                if (coat.shoulder) fields.push(`Shoulder: ${coat.shoulder}"`);
+                if (coat.sleeve) fields.push(`Sleeve: ${coat.sleeve}"`);
+                
+                if (fields.length > 0 || coat.custom) {
+                    sizingHTML += `
+                        <div class="border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
+                            <span class="font-bold text-gray-800 block text-[8.5px] uppercase tracking-wider">Coat Sizing</span>
+                            ${fields.length > 0 ? `<div class="text-[8.5px] text-gray-700 leading-normal">${fields.join('  |  ')}</div>` : ''}
+                            ${coat.custom ? `<div class="text-[8.5px] text-gray-950 mt-0.5 bg-gray-100 p-1 rounded font-medium"><span class="font-bold text-[#8c7146]">Custom Note:</span> ${coat.custom}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            if (prefs.sherwani) {
+                let fields = [];
+                if (sh.length) fields.push(`L: ${sh.length}"`);
+                if (sh.chest) fields.push(`Chest: ${sh.chest}"`);
+                if (sh.waist) fields.push(`Waist: ${sh.waist}"`);
+                if (sh.hip) fields.push(`Hip: ${sh.hip}"`);
+                if (sh.shoulder) fields.push(`Shoulder: ${sh.shoulder}"`);
+                if (sh.sleeve) fields.push(`Sleeve: ${sh.sleeve}"`);
+                
+                if (fields.length > 0 || sh.custom) {
+                    sizingHTML += `
+                        <div class="border-b border-gray-200/60 pb-1.5 last:border-0 last:pb-0">
+                            <span class="font-bold text-gray-800 block text-[8.5px] uppercase tracking-wider">Sherwani Sizing</span>
+                            ${fields.length > 0 ? `<div class="text-[8.5px] text-gray-700 leading-normal">${fields.join('  |  ')}</div>` : ''}
+                            ${sh.custom ? `<div class="text-[8.5px] text-gray-950 mt-0.5 bg-gray-100 p-1 rounded font-medium"><span class="font-bold text-[#8c7146]">Custom Note:</span> ${sh.custom}</div>` : ''}
+                        </div>
+                    `;
+                }
+            }
+
+            sizingGrid.innerHTML = sizingHTML || '<div class="italic text-center text-[9px] text-gray-400 py-1">No sizing highlights selected.</div>';
+            window.print();
+        };
+
+        // Offline HTML database migration tool (Ref: image_3c843d.png)
+        window.importDatabase = (event) => {
+            const file = event.target.files[0];
+            if (!file || !currentUser) return;
+
+            const userId = currentUser.uid;
+            const reader = new FileReader();
+            
+            reader.onload = async (e) => {
+                try {
+                    const text = e.target.result;
+                    let parsedCustomers = [];
+                    let parsedOrders = [];
+
+                    const custMatch = text.match(/window\.EMBEDDED_CUSTOMERS\s*=\s*(\[[\s\S]*?\]);/i);
+                    const ordMatch = text.match(/window\.EMBEDDED_ORDERS\s*=\s*(\[[\s\S]*?\]);/i);
+
+                    if (custMatch && ordMatch) {
+                        parsedCustomers = JSON.parse(custMatch[1]);
+                        parsedOrders = JSON.parse(ordMatch[1]);
+                    }
+
+                    if (parsedCustomers.length === 0 && parsedOrders.length === 0) {
+                        showNotification("Could not parse valid records.", "error");
+                        return;
+                    }
+
+                    let addedCusts = 0;
+                    for (const c of parsedCustomers) {
+                        const docRef = doc(db, 'artifacts', appId, 'users', userId, 'customers', c.id);
+                        await setDoc(docRef, c);
+                        addedCusts++;
+                    }
+
+                    let addedOrds = 0;
+                    for (const o of parsedOrders) {
+                        const docRef = doc(db, 'artifacts', appId, 'users', userId, 'orders', o.orderNo);
+                        await setDoc(docRef, o);
+                        addedOrds++;
+                    }
+
+                    showNotification(`Import Complete: Syncing ${addedCusts} clients and ${addedOrds} orders to Cloud.`, "success");
+                    switchTab('dashboard-tab');
+                } catch (err) {
+                    showNotification("Invalid file format: " + err.message, "error");
+                }
+            };
+            reader.readAsText(file);
+        };
+
+        // Conflict resolver helper
+        function resolveDatabaseConflict(localArray, embeddedArray, key) {
+            let map = {};
+            embeddedArray.forEach(item => map[item[key]] = item);
+            localArray.forEach(item => {
+                let id = item[key];
+                if (!map[id] || !item.lastUpdated || !map[id].lastUpdated || item.lastUpdated >= map[id].lastUpdated) {
+                    map[id] = item;
+                }
+            });
+            return Object.values(map);
+        }
+
+        // --- AUTH & SERVICES LIFECYCLE ROUTINES ---
+
+        const runInitializerSequence = () => {
+            const success = initFirebaseServices();
+            if (!success) return;
+
+            onAuthStateChanged(auth, (user) => {
+                if (user) {
+                    currentUser = user;
+                    document.getElementById('lbl-meta-user').innerText = user.email;
+                    document.getElementById('lbl-meta-workspace').innerText = appId;
+                    
+                    // Collapse login screen and show synced status
+                    document.getElementById('auth-portal-overlay').classList.add('hidden');
+                    
+                    // Sync up database
+                    startRealTimeListeners();
+                } else {
+                    currentUser = null;
+                    document.getElementById('auth-portal-overlay').classList.remove('hidden');
+                }
+            });
+        };
+
+        // Bootstrap
+        runInitializerSequence();
+
+    </script>
+</body>
+</html>
